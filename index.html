@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Global Chat Room</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #0f172a;
+      color: white;
+      display: flex;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .chat-container {
+      width: 100%;
+      max-width: 500px;
+      background: #1e293b;
+      padding: 20px;
+      border-radius: 12px;
+    }
+
+    h2 {
+      text-align: center;
+    }
+
+    #messages {
+      height: 350px;
+      overflow-y: auto;
+      background: #0f172a;
+      padding: 10px;
+      margin-bottom: 10px;
+      border-radius: 8px;
+    }
+
+    .message {
+      margin-bottom: 8px;
+    }
+
+    .username {
+      font-weight: bold;
+      color: #38bdf8;
+    }
+
+    input {
+      width: 100%;
+      padding: 10px;
+      margin: 5px 0;
+      border-radius: 6px;
+      border: none;
+    }
+
+    button {
+      width: 100%;
+      padding: 10px;
+      border-radius: 6px;
+      border: none;
+      background: #38bdf8;
+      font-weight: bold;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+<div class="chat-container">
+  <h2>🌍 Global Chat Room</h2>
+  <div id="messages"></div>
+
+  <input type="text" id="username" placeholder="Enter your name">
+  <input type="text" id="messageInput" placeholder="Type message...">
+  <button onclick="sendMessage()">Send</button>
+</div>
+
+<script type="module">
+
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+import { getDatabase, ref, push, onChildAdded }
+from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
+
+/* 🔥 REPLACE THIS WITH YOUR FIREBASE CONFIG */
+const firebaseConfig = {
+  apiKey: "YOUR_API_KEY",
+  authDomain: "YOUR_AUTH_DOMAIN",
+  databaseURL: "YOUR_DATABASE_URL",
+  projectId: "YOUR_PROJECT_ID",
+  storageBucket: "YOUR_STORAGE_BUCKET",
+  messagingSenderId: "YOUR_MSG_ID",
+  appId: "YOUR_APP_ID"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getDatabase(app);
+const messagesRef = ref(db, "messages");
+
+window.sendMessage = function () {
+  const username = document.getElementById("username").value.trim();
+  const message = document.getElementById("messageInput").value.trim();
+
+  if (!username || !message) return;
+
+  push(messagesRef, {
+    username: username,
+    message: message,
+    time: Date.now()
+  });
+
+  document.getElementById("messageInput").value = "";
+};
+
+onChildAdded(messagesRef, (snapshot) => {
+  const data = snapshot.val();
+  const messagesDiv = document.getElementById("messages");
+
+  const div = document.createElement("div");
+  div.classList.add("message");
+  div.innerHTML = `
+    <span class="username">${data.username}:</span>
+    ${data.message}
+  `;
+
+  messagesDiv.appendChild(div);
+  messagesDiv.scrollTop = messagesDiv.scrollHeight;
+});
+
+</script>
+
+</body>
+</html>
